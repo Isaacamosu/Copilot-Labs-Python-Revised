@@ -1,0 +1,51 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Albums Viewer (Python Lab)</title>
+    <style>
+      body { font-family: Arial, sans-serif; margin: 2rem }
+      .album { border: 1px solid #ddd; padding: 0.5rem; margin-bottom: 0.5rem }
+    </style>
+  </head>
+  <body>
+    <h1>Albums Viewer</h1>
+    <div id="albums"></div>
+    <h2>Add album</h2>
+    <form id="addForm">
+      <input id="title" placeholder="Title" required />
+      <input id="artist" placeholder="Artist" required />
+      <input id="year" placeholder="Year" />
+      <button>Add</button>
+    </form>
+
+    <script>
+      const api = 'http://localhost:3000/albums'
+      async function load(){
+        const res = await fetch(api)
+        const data = await res.json()
+        const container = document.getElementById('albums')
+        container.innerHTML = ''
+        data.forEach(a => {
+          const d = document.createElement('div')
+          d.className = 'album'
+          d.innerHTML = `<strong>${a.title}</strong> — ${a.artist} (${a.year || ''}) <button data-id="${a.id}">Delete</button>`
+          container.appendChild(d)
+        })
+        container.querySelectorAll('button[data-id]').forEach(b=>b.onclick=async e=>{const id=e.target.dataset.id; await fetch(api+'/'+id,{method:'DELETE'}); load()})
+      }
+      document.getElementById('addForm').onsubmit = async e=>{
+        e.preventDefault()
+        const title = document.getElementById('title').value
+        const artist = document.getElementById('artist').value
+        const year = document.getElementById('year').value || undefined
+        await fetch(api,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({title,artist,year})})
+        document.getElementById('title').value=''
+        document.getElementById('artist').value=''
+        document.getElementById('year').value=''
+        load()
+      }
+      load()
+    </script>
+  </body>
+</html>
